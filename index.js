@@ -8410,6 +8410,91 @@ app.post('/webhook/manychat/:cliente_id', async (req, res) => {
 
 // ─── FIN MANYCHAT WEBHOOK ─────────────────────────────────────────────────────
 
+// ─── CAL.COM WEBHOOK ──────────────────────────────────────────────────────────
+app.post('/webhook/cal/:cliente_id', async (req, res) => {
+  try {
+    const { cliente_id } = req.params;
+    const body = req.body;
+    const triggerEvent = body.triggerEvent;
+    const payload = body.payload || body;
+
+    // Validación opcional por secret en query string (?secret=XXX)
+    const expectedSecret = process.env.CAL_WEBHOOK_SECRET;
+    if (expectedSecret && req.query.secret !== expectedSecret) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const attendee = (payload.attendees || [])[0] || {};
+    const uid = payload.uid || null;
+
+    // Cancelación → actualizar registro existente
+    if (triggerEvent === 'BOOKING_CANCELLED' && uid) {
+      await supabase.from('cal_bookings').update({ status: 'cancelled' }).eq('uid', uid).eq('cliente_id', cliente_id);
+      console.log(`[Cal.com] ✓ Booking ${uid} cancelado`);
+      return res.json({ ok: true, action: 'cancelled' });
+    }
+
+    // Reprogramación → actualizar horario
+    if (triggerEvent === 'BOOKING_RESCHEDULED' && uid) {
+      await supabase.from('cal_bookings').update({
+        status: 'rescheduled',
+        start_time: payload.startTime || null,
+        end_time: payload.endTime || null,
+      }).eq('uid', uid).eq('cliente_id', cliente_id);
+      console.log(`[Cal.com] ✓ Booking ${uid} reprogramado`);
+      return res.json({ ok: true, action: 'rescheduled' });
+    }
+
+    // Nuevo booking → insertar o actualizar por uid
+    const booking = {
+      cliente_id,
+      uid,
+      event_type: payload.type || null,
+      title: payload.title || null,
+      nombre: attendee.name || null,
+      email: attendee.email || null,
+      telefono: attendee.phoneNumber || null,
+      start_time: payload.startTime || null,
+      end_time: payload.endTime || null,
+      status: 'confirmed',
+      location: typeof payload.location === 'string' ? payload.location : (payload.location?.link || null),
+      notes: payload.description || payload.additionalNotes || null,
+      trigger_event: triggerEvent,
+      raw_payload: body,
+    };
+
+    const { data, error } = await supabase.from('cal_bookings').upsert(booking, { onConflict: 'uid' }).select().single();
+    if (error) throw error;
+
+    console.log(`[Cal.com] ✓ Booking creado id=${data.id} | ${booking.nombre} | ${booking.start_time}`);
+    return res.json({ ok: true, action: 'created', id: data.id });
+
+  } catch (err) {
+    console.error('[Cal.com Webhook] Error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// También endpoint para listar bookings del CRM
+app.get('/cal/bookings', async (req, res) => {
+  try {
+    const clienteId = req.headers['x-cliente-id'];
+    if (!clienteId) return res.status(400).json({ error: 'Falta x-cliente-id' });
+
+    const { data, error } = await supabase
+      .from('cal_bookings')
+      .select('*')
+      .eq('cliente_id', clienteId)
+      .order('start_time', { ascending: false });
+
+    if (error) throw error;
+    res.json({ bookings: data });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+// ─── FIN CAL.COM WEBHOOK ──────────────────────────────────────────────────────
+
 // 🚀 SERVER
 const PORT = process.env.PORT || 3000;
 
