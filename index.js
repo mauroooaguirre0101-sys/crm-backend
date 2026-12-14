@@ -1538,8 +1538,14 @@ app.get('/client-aliases/can-edit', async (req, res) => {
   try {
     const email = req.headers['x-user-email'];
     if (!email) return res.json({ canEdit: false });
-    const canEdit = await holdingAccess(email);
-    res.json({ canEdit: !!canEdit });
+    const isSuperAdmin = await holdingAccess(email);
+    if (isSuperAdmin) return res.json({ canEdit: true });
+    // Any admin of their own client can also edit the alias
+    const clienteId = req.headers['x-cliente-id'];
+    if (!clienteId) return res.json({ canEdit: false });
+    const { data: access } = await supabase.from('user_clientes')
+      .select('role').eq('user_email', email).eq('cliente_id', clienteId).maybeSingle();
+    res.json({ canEdit: access?.role === 'admin' });
   } catch (err) { res.json({ canEdit: false }); }
 });
 
