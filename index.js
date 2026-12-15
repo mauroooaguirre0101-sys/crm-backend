@@ -8319,7 +8319,7 @@ const TAG_MAP = {
   'En Seguimiento':                  { estado: 'En Seguimiento' },
   // cliente_8
   'VSL Chat Enviado':                { estado: 'VSL Enviado' },
-  'Calendly Enviado':                { estado: 'Link de Pago Enviado' },
+  'Calendly Enviado':                { estado: 'Calendly Enviado' },
   'Agendado':                        { estado: 'Agendado' },
   'Seguimiento Post Call':           { estado: 'Seguimiento Post Call' },
 };
