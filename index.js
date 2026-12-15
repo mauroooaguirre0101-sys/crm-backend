@@ -8318,7 +8318,9 @@ const TAG_MAP = {
   'En seguimiento':                  { estado: 'En Seguimiento' },
   'En Seguimiento':                  { estado: 'En Seguimiento' },
   // cliente_8
+  'Pitch VSL':                       { estado: 'Pitch VSL' },
   'VSL Chat Enviado':                { estado: 'VSL Enviado' },
+  'Pitch Call':                      { estado: 'Pitch Call' },
   'Calendly Enviado':                { estado: 'Calendly Enviado' },
   'Agendado':                        { estado: 'Agendado' },
   'Seguimiento Post Call':           { estado: 'Seguimiento Post Call' },
