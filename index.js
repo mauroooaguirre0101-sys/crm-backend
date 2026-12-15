@@ -8317,6 +8317,11 @@ const TAG_MAP = {
   'Perdido':                         { estado: 'Perdido' },
   'En seguimiento':                  { estado: 'En Seguimiento' },
   'En Seguimiento':                  { estado: 'En Seguimiento' },
+  // cliente_8
+  'VSL Chat Enviado':                { estado: 'VSL Enviado' },
+  'Calendly Enviado':                { estado: 'Link de Pago Enviado' },
+  'Agendado':                        { estado: 'Agendado' },
+  'Seguimiento Post Call':           { estado: 'Seguimiento Post Call' },
 };
 
 app.post('/webhook/manychat/:cliente_id', async (req, res) => {
