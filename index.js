@@ -8398,6 +8398,7 @@ app.post('/webhook/manychat/:cliente_id', async (req, res) => {
         instagram: igNorm  || null,
         estado:    nuevoEstado || 'Primer Contacto',
         origen:    'ManyChat',
+        tipo:      'Organico',
       };
       const { data: created, error } = await supabase.from('leads').insert(newLead).select().single();
       if (error) throw error;
