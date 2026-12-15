@@ -8362,13 +8362,7 @@ app.post('/webhook/manychat/:cliente_id', async (req, res) => {
       if (found) { leadId = found.id; leadData = found; }
     }
 
-    if (!leadId && telNorm) {
-      const { data } = await supabase.from('leads')
-        .select('id, estado, estado_anterior')
-        .eq('cliente_id', cliente_id).eq('celular', telNorm)
-        .limit(1).maybeSingle();
-      if (data) { leadId = data.id; leadData = data; }
-    }
+    // leads table has no celular column — phone lookup skipped
 
     // ── Actualizar o crear lead ──────────────────────────────────────────────
     if (leadId) {
@@ -8402,7 +8396,6 @@ app.post('/webhook/manychat/:cliente_id', async (req, res) => {
         cliente_id,
         nombre:    nombre || 'Sin nombre',
         instagram: igNorm  || null,
-        celular:   telNorm || null,
         estado:    nuevoEstado || 'Primer Contacto',
         origen:    'ManyChat',
       };
