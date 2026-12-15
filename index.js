@@ -489,7 +489,7 @@ app.post('/leads', validateAccess, async (req, res) => {
       origen:        ['Inbound','Outbound'].includes(origen) ? origen : 'Inbound',
       tipo:          ['Ads','Organico','Outbound'].includes(tipo) ? tipo : 'Organico',
       etiqueta:      etiqueta || '',
-      estado:        estado || 'Primer contacto',
+      estado:        estado || 'Primer Contacto',
       ultima_accion: ultima_accion || '',
       notas:         notas || '',
       source:        source || 'manual',
