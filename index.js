@@ -8302,8 +8302,7 @@ app.post('/diagnostico/barbero', async (req, res) => {
 const TAG_MAP = {
   // ── Etiquetas ManyChat → estado CRM ──────────────────────────────────────
   // cliente_6 (barberia)
-  'Averiguando Dolores':             { estado: 'Descubrimiento (Dolores)' },
-  'Averiguando Deseos':              { estado: 'Descubrimiento (Deseos)' },
+  'En descubrimiento':               { estado: 'En descubrimiento' },
   'Recurso de Nutrición':            { estado: 'Nutriendose' },
   'Recurso de Nutricion':            { estado: 'Nutriendose' },
   'VSL Enviado':                     { estado: 'VSL Enviado' },
